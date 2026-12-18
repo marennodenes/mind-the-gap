@@ -25,7 +25,8 @@ of postings. Rebuild it after changing the data with:
 python src/build_dashboard.py
 ```
 
-The English skill names are in `src/dashboard_translations.py`.
+The English skill names are in `src/dashboard_translations.py`. A short demo
+video is in `dashboard/demonstration.mp4`.
 
 ## Project overview
 
@@ -124,7 +125,7 @@ profile, yellow is optional. Made in `notebooks/02_study_places_prioritized.ipyn
 
 Psykologi and Odontologi have few current postings, so their percentages are
 uncertain. The full table for all programmes, including skills outside the
-ESCO profile, is in `skills_by_programme_llm.csv`.
+ESCO profile, is in `data/processed/skills_by_programme_llm.csv`.
 
 ### Evaluation
 
