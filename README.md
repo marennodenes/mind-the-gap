@@ -49,6 +49,15 @@ Sykepleie first, because it is the largest programme.
 | `notebooks/` | data overview and plots. They only read the CSV files |
 | `figures/` | the plots, saved by the notebooks |
 
+## Documents
+
+- [Report](docs/Report.pdf)
+- [Final presentation](docs/Final%20Presentation.pdf)
+- [Progress presentation](docs/Progress%20Presentation.pdf)
+- [Proposal presentation](docs/Proposal%20presentation.pdf)
+- [Dashboard demo video](dashboard/demonstration.mp4)
+- [Pipeline: what each script does](docs/pipeline.md)
+
 ## Methodology
 
 - **Demand** is the number of job postings in the last 12 months. NAV deletes
