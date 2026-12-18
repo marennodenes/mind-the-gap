@@ -2,15 +2,63 @@
 
 Which health programmes should Norway prioritise to meet employer demand?
 
+## Quick start
+
+All data is already in the repo, so you don't need to download anything.
+
+```bash
+pip install -r requirements.txt
+python src/build_gap.py           # prints the ranking of programmes
+python src/evaluate_ranking.py    # compares the ranking with the baseline
+```
+
+The results are saved as CSV files in `data/processed/` and `data/eval/`.
+
+## Project overview
+
 We compare job postings from NAV (demand) with study places in Samordna opptak
 2026 (supply) for health professions that need a higher education degree. We
 also find which skills employers ask for, using the ESCO skills list.
 
-**Answer so far:** Medisin, Psykologi and Odontologi have the most job postings
-per study place. Ranking by the number of postings alone would instead put
+**Answer:** Medisin, Psykologi and Odontologi have the most job postings per
+study place. Ranking by the number of postings alone would instead put
 Sykepleie first, because it is the largest programme.
 
-## Results
+### Folders
+
+| Folder | Contents |
+|---|---|
+| `src/` | the scripts. Each one says at the top what it reads and writes |
+| `data/raw/` | the downloaded data (NAV, Samordna opptak, ESCO) |
+| `data/processed/` | the results the analysis uses |
+| `data/eval/` | everything used to check how good the methods are |
+| `notebooks/` | data overview and plots. They only read the CSV files |
+| `figures/` | the plots, saved by the notebooks |
+
+## Methodology
+
+- **Demand** is the number of job postings in the last 12 months. NAV deletes
+  the text of old postings, so we sort them into programmes by job title. We
+  check those title rules against current postings, where NAV's occupation code
+  tells us the right answer.
+- **Supply** is the number of study places in Samordna opptak 2026, all
+  institutions added together.
+- **Gap** is postings per study place. A high number means many jobs compared
+  with how many students are trained. First-choice applicants per place show
+  whether more places would be filled.
+- **Skills** come from two methods. The simple one searches the postings for
+  the exact ESCO skill names. It misses skills written in other words
+  ("sårstell" for "sårbehandling"). The LLM method lets Claude read each
+  posting and choose skills from the ESCO list, so it also finds those.
+
+### Pipeline
+
+<img src="figures/pipeline.png" alt="Pipeline" width="800">
+
+See [docs/pipeline.md](docs/pipeline.md) for what each script does, in which
+order to run them, and what they write.
+
+## Key results
 
 ### Which programmes to prioritise
 
@@ -65,69 +113,7 @@ Psykologi and Odontologi have few current postings, so their percentages are
 uncertain. The full table for all programmes, including skills outside the
 ESCO profile, is in `skills_by_programme_llm.csv`.
 
-## Quickstart
-
-All data is already in the repo, so you don't need to download anything.
-
-```bash
-pip install -r requirements.txt
-python src/build_gap.py           # prints the ranking of programmes
-python src/evaluate_ranking.py    # compares the ranking with the baseline
-```
-
-The results are saved as CSV files in `data/processed/` and `data/eval/`.
-
-## Folders
-
-| Folder | Contents |
-|---|---|
-| `src/` | the scripts. Each one says at the top what it reads and writes |
-| `data/raw/` | the downloaded data (NAV, Samordna opptak, ESCO) |
-| `data/processed/` | the results the analysis uses |
-| `data/eval/` | everything used to check how good the methods are |
-| `notebooks/` | data overview and plots. They only read the CSV files |
-| `figures/` | the plots, saved by the notebooks |
-
-## Scripts
-
-<img src="figures/pipeline.png" alt="Pipeline" width="800">
-
-Run them from the repo root, in this order. Steps 1 and 8 are only needed if
-you want new data; their results are already in the repo. Each script lists
-the files it reads at the top.
-
-| # | Script | What it does | Main output (in `data/`) |
-|---|---|---|---|
-| 1 | `fetch_nav.py` | downloads NAV postings. **Overwrites repo data** | `raw/nav_all.csv`, `raw/nav_history.csv` |
-| 2 | `filter_health.py` | keeps health postings, links them to programmes | `processed/nav_health.csv` |
-| 3 | `demand_history.py` | postings per programme, last 12 months | `processed/demand_history_by_programme.csv` |
-| 4 | `build_supply.py` | study places per programme | `processed/supply_by_programme.csv` |
-| 5 | `build_gap.py` | **the ranking (main result)** | `processed/gap_by_programme.csv` |
-| 6 | `build_skills.py` | skills by ESCO word search | `processed/skills_by_programme.csv` |
-| 7 | `evaluate_ranking.py` | evaluates the ranking | `eval/ranking_scores.csv` |
-| 8 | `extract_skills_llm.py` | skills by LLM. Slow, needs Claude login | `processed/skills_by_programme_llm.csv` |
-| 9 | `evaluate_skills.py score` | compares the skill methods | `eval/skills_scores.csv` |
-
-Run `fetch_nav.py --history` for `nav_history.csv`. `evaluate_skills.py` also
-has the steps `sample` and `sheet`, which made the hand-labelling sheet.
-
-## How we measure
-
-- **Demand** is the number of job postings in the last 12 months. NAV deletes
-  the text of old postings, so we sort them into programmes by job title. We
-  check those title rules against current postings, where NAV's occupation code
-  tells us the right answer.
-- **Supply** is the number of study places in Samordna opptak 2026, all
-  institutions added together.
-- **Gap** is postings per study place. A high number means many jobs compared
-  with how many students are trained. First-choice applicants per place show
-  whether more places would be filled.
-- **Skills** come from two methods. The simple one searches the postings for
-  the exact ESCO skill names. It misses skills written in other words
-  ("sårstell" for "sårbehandling"). The LLM method lets Claude read each
-  posting and choose skills from the ESCO list, so it also finds those.
-
-## Evaluation
+### Evaluation
 
 Each method is compared with a simple baseline.
 
